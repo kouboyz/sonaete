@@ -19,7 +19,7 @@
 .speech-notice{position:fixed;z-index:85;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(700px,calc(100% - 32px));display:flex;align-items:center;gap:12px;padding:12px 14px 12px 20px;background:#fff9e8;border:2px solid #c9aa62;border-radius:18px;box-shadow:0 8px 32px #173b4c25}
 .speech-notice p{font-size:16px;line-height:1.6;flex:1}
 .speech-notice button{background:#f3e6c3;min-width:44px;border-radius:12px;font-size:26px}
-.settings-row>label[for=voice-rate]{width:auto;flex:1}
+.settings-row>label[for]{width:auto;flex:1}
 .settings-row select{font:inherit;font-size:16px;color:var(--ink);border:1px solid #b2cfc2;border-radius:10px;background-color:#f2f9f3;padding:10px 33px 10px 12px;min-height:44px;appearance:none;background-image:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="14" height="10" viewBox="0 0 14 10"%3E%3Cpath d="m2 3 5 4 5-4" fill="none" stroke="%23375e59" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E');background-position:right 11px center;background-repeat:no-repeat}
 .settings-note{font-size:14px;line-height:1.5;color:var(--muted);text-align:right}
 .voice-feedback{padding:12px;margin-top:12px;border:1px solid #cfb272;background:#fff4d9;border-radius:12px}

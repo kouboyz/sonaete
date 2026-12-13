@@ -36,7 +36,7 @@ function fakeClock(){
     get pending(){return tasks.size;}
   };
 }
-function harness({supported=true,hasConstructor=true,cancelEvent=null,cancelDelay=0,requireGesture=false,startImmediately=false}={}){
+function harness({supported=true,hasConstructor=true,cancelEvent=null,cancelDelay=0,requireGesture=false,startImmediately=false,Audio}={}){
   const clock=fakeClock(),listeners=new Map(),document={hidden:false};let gesture=false;
   const engine={
     voices:[],utterances:[],calls:[],current:null,paused:false,cancelCalls:0,resumeCalls:0,getVoicesCalls:0,
@@ -51,7 +51,7 @@ function harness({supported=true,hasConstructor=true,cancelEvent=null,cancelDela
     error(code,u=this.current){u?.onerror?.({type:'error',error:code});}
   };
   class FakeUtterance{constructor(text){this.text=text;}}
-  const window={setTimeout:clock.setTimeout,clearTimeout:clock.clearTimeout,...(supported?{speechSynthesis:engine}:{}),...(hasConstructor?{SpeechSynthesisUtterance:FakeUtterance}:{})};
+  const window={Audio,setTimeout:clock.setTimeout,clearTimeout:clock.clearTimeout,...(supported?{speechSynthesis:engine}:{}),...(hasConstructor?{SpeechSynthesisUtterance:FakeUtterance}:{})};
   vm.runInNewContext(source,{window,document},{filename:'assets/speech.js'});
   const narrator=window.createGameNarrator();
   return {narrator,engine,clock,document,tap(f){gesture=true;try{return f();}finally{gesture=false;}}};
@@ -105,4 +105,115 @@ test('Hidden documents never start speech and stop previous speech',()=>{
 });
 test('Real synthesis errors are recoverable and deliberate cancellation is silent',()=>{
   const {narrator,engine,clock,tap}=harness();tap(()=>narrator.speak('音声エラー'));engine.error('language-unavailable');assert.equal(narrator.getState().busy,false);assert.ok(narrator.getState().error.length>0);assert.equal(clock.pending,0);tap(()=>narrator.speak('再試行'));engine.error('interrupted');assert.equal(narrator.getState().busy,false);assert.equal(narrator.getState().error,'');assert.equal(narrator.getState().enabled,true);
+});
+
+test('Guide recordings cover every round, question, choice, hint and result',()=>{
+  const questions=vm.runInNewContext(read('assets/game.js').match(/const QUESTIONS = (\[[\s\S]*?\n  \]);/)[1]);
+  const required=new Set(['home','test','tap','result-3','result-6']);
+  for(let n=1;n<=6;n++)required.add('round-'+n);
+  for(const q of questions){
+    required.add('question-'+q.id);
+    required.add('correct-'+q.id);
+    for(const key of q.choices){
+      required.add('item-'+key);
+      if(key!==q.answer)required.add('hint-'+q.id+'-'+key);
+    }
+  }
+  const folder=path.join(docs,'assets/voice-v1');
+  assert.deepEqual(fs.readdirSync(folder).filter(f=>f.endsWith('.mp3')).sort(),[...required].map(key=>key+'.mp3').sort());
+  for(const key of required)assert.ok(fs.statSync(path.join(folder,key+'.mp3')).size>1000,key);
+});
+
+function guideHarness(options={}){
+  const calls=[];
+  class Audio {
+    canPlayType(type){return type==='audio/mpeg'?'probably':'';}
+    play(){
+      return new Promise((resolve,reject)=>{
+        calls.push({player:this,src:this.src,rate:this.playbackRate,start:this.onplaying,wait:this.onwaiting,end:this.onended,fail:this.onerror,reject});
+        this.paused=false;
+      });
+    }
+    pause(){this.paused=true;}
+    removeAttribute(name){delete this[name];}
+    load(){}
+  }
+  return {...harness({...options,Audio}),calls};
+}
+
+test('Recorded guide works without Web Speech and reads choices in the given order',()=>{
+  const {narrator,calls,clock}=guideHarness({supported:false});
+  assert.equal(narrator.getState().voice,'guide');
+  assert.equal(narrator.getState().enabled,true);
+  assert.equal(narrator.getState().canChooseVoice,false);
+  const clips=['round-2','question-light','item-radio','item-towel','item-flashlight','tap'];
+  narrator.setRate(0.75);
+  assert.equal(narrator.speak('問題',clips),true);
+  for(const [i,clip] of clips.entries()){
+    assert.equal(calls.length,i+1);
+    const call=calls[i];
+    assert.equal(call.src,'assets/voice-v1/'+clip+'.mp3');
+    assert.equal(call.player,calls[0].player);
+    assert.equal(call.rate,0.75);
+    assert.equal(narrator.getState().phase,'pending');
+    call.start();
+    clock.advance(9000);
+    assert.equal(narrator.getState().phase,'speaking');
+    call.end();
+  }
+  assert.equal(narrator.getState().busy,false);
+  assert.equal(clock.pending,0);
+});
+
+test('Stopping, replacing and muting a guide prevent stale audio callbacks',async()=>{
+  const {narrator,calls,engine,clock,document}=guideHarness();
+  narrator.speak('問題',['round-1','question-food']);
+  calls[0].start();
+  narrator.speak('ヒント',['hint-food-rice']);
+  calls[1].start();
+  calls[0].end();calls[0].fail();calls[0].reject(new Error('canceled'));
+  await Promise.resolve();
+  assert.equal(narrator.getState().phase,'speaking');
+  assert.equal(calls.length,2);
+  narrator.setEnabled(false);
+  assert.equal(calls[1].player.paused,true);
+  assert.equal(narrator.speak('試聴',['test']),false);
+  narrator.setEnabled(true);
+  calls[1].end();
+  assert.equal(calls.length,2);
+  narrator.speak('問題',['round-2','question-toilet']);
+  document.hidden=true;
+  calls[2].end();
+  assert.equal(calls.length,3);
+  assert.equal(narrator.getState().busy,false);
+  assert.equal(clock.pending,0);
+  assert.equal(engine.calls.length,0);
+});
+
+test('Guide errors and stalls allow retry without switching to the device voice',async()=>{
+  const {narrator,calls,clock,engine}=guideHarness();
+  narrator.speak('案内',['home']);
+  calls[0].reject(new Error('playback failed'));
+  await Promise.resolve();
+  assert.ok(narrator.getState().error);
+  assert.equal(narrator.getState().busy,false);
+  narrator.speak('案内',['home']);
+  calls[1].fail();
+  assert.ok(narrator.getState().error);
+  narrator.speak('案内',['home']);
+  calls[2].start();calls[2].wait();
+  clock.advance(8000);
+  assert.ok(narrator.getState().error);
+  assert.equal(calls[2].player.paused,true);
+  assert.equal(engine.calls.length,0);
+  narrator.speak('案内',['home']);
+  calls[3].start();
+  assert.equal(narrator.getState().error,'');
+  narrator.setVoice('device');
+  assert.equal(calls[3].player.paused,true);
+  narrator.speak('端末の声',['home']);
+  assert.equal(engine.current.text,'端末の声');
+  narrator.setVoice('guide');
+  assert.equal(engine.current,null);
+  assert.equal(clock.pending,0);
 });
