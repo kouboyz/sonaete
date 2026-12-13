@@ -9,4 +9,21 @@
 .active .art img,.active[data-effect=sway] .art img,.active[data-effect=walk] .art img,.active[data-effect=mat] .art img,.active[data-effect=whistle] .art img,.active .cover-image img{animation:none}
 
 /* Integrated mode navigation. Keep the illustrated stage clear of controls. */
-#viewport{bottom:56px}.mode-dock{position:absolute;z-index:31;bottom:0;left:0;right:0;height:56px;padding:5px max(12px,env(safe-area-inset-right)) 5px max(12px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:flex-end;gap:8px;background:#102d3f;border-top:1px solid #ffffff21}.dock-caption{margin-right:auto;color:#b8d2d9;font-size:14px;font-weight:700}.mode-dock a,.mode-dock button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 15px;background:#ffffff14;border:1px solid #ffffff32;border-radius:10px;color:white;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}.mode-dock a[data-mode=game]{background:#237e77;border-color:#72a99f}.mode-dock .toolbar-toggle{position:static;opacity:1}.mode-dock a:active,.mode-dock button:active{background:#ffffff35}.controls button{min-height:44px}.menu{max-height:calc(100vh - 140px)}@media(max-width:560px){.dock-caption{display:none}.mode-dock{justify-content:center;gap:5px}.mode-dock a,.mode-dock button{padding:8px;font-size:12px}}
+#viewport{bottom:56px}.mode-dock{position:absolute;z-index:31;bottom:0;left:0;right:0;height:56px;padding:5px max(12px,env(safe-area-inset-right)) 5px max(12px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:flex-end;gap:8px;background:#102d3f;border-top:1px solid #ffffff21}.dock-caption{margin-right:auto;color:#b8d2d9;font-size:14px;font-weight:700}.mode-dock a,.mode-dock button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 15px;background:#ffffff14;border:1px solid #ffffff32;border-radius:10px;color:white;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}.mode-dock a[data-mode=game]{background:#237e77;border-color:#72a99f}.mode-dock .toolbar-toggle{position:static;opacity:1}.mode-dock a:active,.mode-dock button:active{background:#ffffff35}.controls button{min-height:44px}.menu{max-height:calc(100vh - 140px)}
+
+/* The narration toggle stays visible when the playback controls hide. */
+.mode-dock #narration{gap:7px;background:#f2f9f6;color:#144956;border-color:#b7d7d7;cursor:pointer}
+.mode-dock #narration[aria-pressed=true]{background:#c6f3dc;color:#0a5148;border-color:#72c6ae}
+#narration[aria-pressed=false] .voice-on,#narration[aria-pressed=true] .voice-off{display:none}
+#narration:disabled{opacity:.6;cursor:default}
+@media(max-width:700px){
+ .dock-caption{display:none}
+ .mode-dock{justify-content:center;gap:5px}
+ .mode-dock a,.mode-dock button{padding:8px;font-size:13px}
+}
+@media(max-width:480px){
+ .mode-dock .dock-detail{display:none}
+ .mode-dock a,.mode-dock button{font-size:12px;padding:6px;min-width:44px}
+ .mode-dock #narration{gap:4px}
+}
+@media(max-width:350px){#narration svg{display:none}}
