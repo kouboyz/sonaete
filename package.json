@@ -1,0 +1,14 @@
+{
+  "name": "sonaete",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "動く防災図鑑と日本語読み上げ付き防災ミニゲーム",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000 --directory docs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

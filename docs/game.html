@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9f5f4">
+<meta name="description" content="こんなとき、何を使う？ 場面に合う防災用品をタップして集める、子どもも大人も楽しめるミニゲーム。">
+<title>そなえて！防災リュック</title>
+<link rel="stylesheet" href="assets/game.css">
+</head>
+<body>
+<div class="app">
+  <header class="app-header">
+    <button class="brand" id="brand-home" aria-label="はじめの画面へ"><span id="brand-icon" aria-hidden="true"></span><span>そなえて！<strong>防災リュック</strong></span></button>
+    <nav class="utility" aria-label="ゲームの操作">
+      <a class="utility-button mode-link" data-mode="home" href="index.html" aria-label="モード選択へ">⌂ <span>ホーム</span></a>
+      <a class="utility-button mode-link" data-mode="slides" href="slides.html">▤ <span>スライド</span></a>
+      <button id="voice-toggle" class="utility-button voice-toggle" aria-pressed="true" aria-label="自動読み上げ"><svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 8c2 2 2 6 0 8M20 5c4 4 4 10 0 14"/></svg><span id="voice-label">読み上げオン</span></button>
+      <button id="read-button" class="utility-button read-button"><span class="read-glyph" id="read-glyph" aria-hidden="true">▶</span><span id="read-label">もう一度きく</span></button>
+      <button id="help-button" class="utility-button" aria-label="あそびかた"><span class="help-glyph" aria-hidden="true">?</span><span class="help-label">あそびかた</span></button>
+      <button id="menu-button" class="utility-button icon-only" aria-label="設定を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </nav>
+  </header>
+  <main id="main">
+    <section id="home-screen" class="screen home-screen" aria-labelledby="home-title">
+      <div class="home-copy">
+        <p class="eyebrow"><span class="mini-star" aria-hidden="true">✦</span> あそんで見つける、道具の役割</p>
+        <h1 id="home-title">こまったとき、<br><span>何をつかう？</span></h1>
+        <p class="home-description">ぴったりの道具をえらんで、<br>リュックにあつめよう。</p>
+        <div class="length-picker" role="group" aria-label="問題の数">
+          <button type="button" data-length="3" aria-pressed="false"><b>3問</b><span>おためし</span></button>
+          <button type="button" data-length="6" aria-pressed="true"><b>6問</b><span>チャレンジ</span></button>
+        </div>
+        <button id="start-button" class="primary-button start-button">あそぶ<span class="play-icon" aria-hidden="true"></span></button>
+        <p class="small-note" id="home-voice-note">「あそぶ」を押すと、声で問題を読むよ。<br>時間を気にせず、ゆっくり考えよう。</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+        <div class="hero-spark spark-one">✦</div><div class="hero-spark spark-two">✧</div>
+        <div class="hero-item hero-water" data-icon="water"></div>
+        <div class="hero-item hero-light" data-icon="flashlight"></div>
+        <div class="hero-item hero-radio" data-icon="radio"></div>
+        <div class="hero-item hero-whistle" data-icon="whistle"></div>
+        <div class="hero-bag" data-icon="backpack"></div>
+        <div class="hero-caption">ひとつひとつに、<br>役立つ理由がある。</div>
+      </div>
+      <button class="text-button about-home" id="about-button">このゲームについて</button>
+    </section>
+    <section id="game-screen" class="screen game-screen" hidden aria-labelledby="question-title">
+      <div class="round-top"><span id="round-count" class="round-count"></span><div id="round-dots" class="round-dots" aria-hidden="true"></div><button class="text-button" id="back-button">はじめに戻る</button></div>
+      <h1 id="question-title" tabindex="-1"></h1>
+      <div class="play-area">
+        <div class="scene-card" id="scene-card"><div class="scene-topline"><span id="scene-topic"></span><span class="scene-chip" id="scene-chip">こんなとき…</span></div><div id="scene-art" class="scene-art" aria-hidden="true"></div><div class="scene-ground" aria-hidden="true"></div></div>
+        <div class="answer-area">
+          <p class="choice-instruction" id="choice-instruction">役立つ道具を、1つタップ！</p>
+          <div id="choices" class="choices" role="group" aria-labelledby="question-title"></div>
+          <div class="feedback" id="feedback" aria-live="polite" aria-atomic="true"><div class="feedback-badge" id="feedback-badge"></div><p id="feedback-text"></p></div>
+          <button id="next-button" class="primary-button next-button" hidden>つぎの場面へ</button>
+        </div>
+      </div>
+      <div class="collection"><div class="collection-title"><span id="collection-bag" aria-hidden="true"></span><span>あつめた道具<br><b id="collection-count">0 / 6</b></span></div><div id="collection-slots" class="collection-slots" aria-label="見つけた道具"></div></div>
+    </section>
+    <section id="result-screen" class="screen result-screen" hidden aria-labelledby="result-title">
+      <div class="result-hero"><span class="result-mark" aria-hidden="true">✦</span><p class="eyebrow">チャレンジできたね！</p><h1 id="result-title" tabindex="-1"></h1><p class="result-sub">こまったときに使う理由、見つかったね。</p></div>
+      <div id="result-items" class="result-items"></div>
+      <div class="result-message"><span class="message-icon" aria-hidden="true"></span><p>おうちのリュックも見てみよう。<br><strong>家族に必要なものを、さらに足してね。</strong></p></div>
+      <div class="result-actions"><button class="primary-button" id="again-button">もういちど あそぶ</button><button class="secondary-button" id="finish-button">つぎの人にかわる</button></div>
+    </section>
+  </main>
+  <footer class="app-footer"><span>防災ミニゲーム</span><span>ひとりでも、いっしょでも。</span></footer>
+</div>
+<div id="speech-notice" class="speech-notice" hidden><p id="speech-notice-text" role="status"></p><button id="speech-notice-close" aria-label="読み上げのお知らせを閉じる">×</button></div>
+<div id="dialog-layer" class="dialog-layer" hidden><section id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><button id="dialog-close" class="dialog-close" aria-label="閉じる">×</button><h2 id="dialog-title"></h2><div id="dialog-body"></div></section></div>
+<div id="float-layer" class="float-layer" aria-hidden="true"></div>
+<noscript><div class="noscript">このゲームを遊ぶには、ブラウザでJavaScriptを有効にしてください。</div></noscript>
+<script src="assets/icons.js"></script>
+<script src="assets/scenes.js"></script>
+<script src="assets/speech.js"></script>
+<script src="assets/game.js"></script>
+</body>
+</html>
