@@ -14,6 +14,26 @@ test('All six links between the three modes use relative URLs',()=>{
     assert.ok(html.includes('data-mode="'+mode+'" href="'+file+'"'));
   }
 });
+test('Each share preview points to its own page and the public cover image',()=>{
+  const base='https://kouboyz.github.io/sonaete/';
+  const titles=new Set();
+  for(const [html,file] of [[home,''],[game,'game.html'],[slides,'slides.html']]){
+    const head=html.split('</head>')[0];
+    const tags=Object.fromEntries([...head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)"/g)].map(([,key,value])=>[key,value]));
+    assert.ok(head.includes(`<link rel="canonical" href="${base+file}">`));
+    assert.equal(tags['og:url'],base+file);
+    assert.equal(tags['og:type'],'website');
+    assert.equal(tags['og:image'],base+'assets/ogp.jpg');
+    assert.equal(tags['twitter:card'],'summary_large_image');
+    for(const field of ['title','description','image','image:alt']){
+      assert.ok(tags['og:'+field]);
+      assert.equal(tags['twitter:'+field],tags['og:'+field]);
+    }
+    titles.add(tags['og:title']);
+  }
+  assert.equal(titles.size,3);
+  assert.ok(fs.statSync(path.join(docs,'assets/ogp.jpg')).size>0);
+});
 test('Original twenty slides and 440-second timing, QR codes and product links',()=>{
   assert.equal(data.length,20);assert.equal(data.reduce((s,x)=>s+x.duration,0),440);
   const products=data.filter(x=>x.type==='product');assert.equal(products.length,2);
