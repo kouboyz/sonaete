@@ -12,14 +12,29 @@
 <div class="app">
   <header class="app-header">
     <button class="brand" id="brand-home" aria-label="はじめの画面へ"><span id="brand-icon" aria-hidden="true"></span><span>そなえて！<strong>防災リュック</strong></span></button>
-    <nav class="utility" aria-label="ゲームの操作">
-      <a class="utility-button mode-link" data-mode="home" href="index.html" aria-label="モード選択へ">⌂ <span>ホーム</span></a>
-      <a class="utility-button mode-link" data-mode="slides" href="slides.html">▤ <span>スライド</span></a>
-      <button id="voice-toggle" class="utility-button voice-toggle" aria-pressed="true" aria-label="自動読み上げ"><svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 8c2 2 2 6 0 8M20 5c4 4 4 10 0 14"/></svg><span id="voice-label">読み上げオン</span></button>
+    <nav class="mode-links" aria-label="モード切り替え">
+      <a class="utility-button mode-link" data-mode="home" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1Z"/></svg>
+        <span>ホーム</span>
+      </a>
+      <a class="utility-button mode-link" data-mode="slides" href="slides.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/><path d="m10 8 5 2.5-5 2.5Z" fill="currentColor" stroke="none"/></svg>
+        <span>スライド</span>
+      </a>
+    </nav>
+    <div class="utility" role="group" aria-label="ゲームの操作">
+      <button id="voice-toggle" class="utility-button voice-toggle" aria-pressed="true" aria-label="自動読み上げ">
+        <svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="voice-on" d="M16 9a4 4 0 0 1 0 6M19 5a9 9 0 0 1 0 14"/>
+          <path class="voice-off" d="m16 10 5 5m0-5-5 5"/>
+        </svg>
+        <span id="voice-label">読み上げオン</span>
+      </button>
       <button id="read-button" class="utility-button read-button"><span class="read-glyph" id="read-glyph" aria-hidden="true">▶</span><span id="read-label">もう一度きく</span></button>
       <button id="help-button" class="utility-button" aria-label="あそびかた"><span class="help-glyph" aria-hidden="true">?</span><span class="help-label">あそびかた</span></button>
       <button id="menu-button" class="utility-button icon-only" aria-label="設定を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    </nav>
+    </div>
   </header>
   <main id="main">
     <section id="home-screen" class="screen home-screen" aria-labelledby="home-title">

@@ -50,7 +50,12 @@
     clearFloating();
   }
   function safeFocus(el){if(el)el.focus({preventScroll:true});}
-  function reset(){ deck=[];earned=[];round=0;solved=false;currentSpeech=homeSpeech;showScreen('home');safeFocus($('start-button')); }
+  function focusScreen(el){
+    // The previous round's Next button may have been below the fold on a phone.
+    if(window.scrollY>0)window.scrollTo(0,0);
+    safeFocus(el);
+  }
+  function reset(){ deck=[];earned=[];round=0;solved=false;currentSpeech=homeSpeech;showScreen('home');focusScreen($('start-button')); }
   function setLength(n){length=n;document.querySelectorAll('[data-length]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.length)===n)));}
   function start(){closeDialog();deck=shuffled(QUESTIONS).slice(0,length);earned=[];round=0;solved=false;showScreen('game');renderRound();}
   function renderCollection(){
@@ -73,7 +78,7 @@
     $('feedback').className='feedback';$('feedback-badge').textContent='';$('feedback-text').textContent='えらび直しても大丈夫。ゆっくり考えてね。';
     $('next-button').hidden=true;
     $('next-button').textContent=round===deck.length-1?'あつめた道具を見る':'つぎの場面へ';
-    renderCollection();safeFocus($('question-title'));
+    renderCollection();focusScreen($('question-title'));
     say(`${round+1}問目。${q.title.replace(/何/g,'なに')} 左から、${displayedChoices.map(key=>SPOKEN_ITEMS[key]).join('。')}。役立つ道具を、ひとつタップしてね。`,
       `round-${round+1}`, `question-${q.id}`, ...displayedChoices.map(key=>`item-${key}`), 'tap');
   }
@@ -103,7 +108,7 @@
     showScreen('result');
     $('result-title').textContent=`${earned.length}この道具を見つけた！`;
     $('result-items').innerHTML=earned.map((q,i)=>`<div class="result-item" style="--delay:${i*.06}s"><div aria-hidden="true">${icon(q.answer)}</div><span>${esc(ITEMS[q.answer])}</span></div>`).join('');
-    safeFocus($('result-title'));celebrate();playTone('finish');
+    focusScreen($('result-title'));celebrate();playTone('finish');
     say(`チャレンジできたね！ ${earned.length}個の道具を見つけたよ。おうちのリュックも見てみよう。家族に必要なものを、さらに足してね。`, `result-${earned.length}`);
   }
   function clearFloating(){floatingAnimations.forEach(a=>a.cancel());floatingAnimations.clear();$('float-layer').replaceChildren();}
@@ -152,7 +157,7 @@
     document.querySelector('.app').inert=true;document.body.style.overflow='hidden';safeFocus($('dialog-close'));
   }
   function closeDialog(){if($('dialog-layer').hidden)return;narrator.stop();$('dialog-layer').hidden=true;document.querySelector('.app').inert=false;document.body.style.overflow='';safeFocus(lastFocus);lastFocus=null;}
-  function help(){openDialog('あそびかた',`<div class="help-steps"><div class="help-step"><span class="step-symbol">1</span><p>こまった場面を見て、問題を聞こう。</p></div><div class="help-step"><span class="step-symbol">2</span><p>役立つ道具を1つタップ！</p></div><div class="help-step"><span class="step-symbol">3</span><p>役立つ理由を知ったら、つぎの場面へ。</p></div></div><p>えらび直しても大丈夫。<br>おとなと相談しながら遊んでもいいよ。</p><p class="small-text">声を止めるときは「とめる」、聞き直すときは「もう一度きく」。画面の上で読み上げをオフにもできます。</p><button class="primary-button wide" data-action="close">わかった！</button>`);}
+  function help(){openDialog('あそびかた',`<div class="help-steps"><div class="help-step"><span class="step-symbol">1</span><p>こまった場面を見て、問題を聞こう。</p></div><div class="help-step"><span class="step-symbol">2</span><p>役立つ道具を1つタップ！</p></div><div class="help-step"><span class="step-symbol">3</span><p>役立つ理由を知ったら、つぎの場面へ。</p></div></div><p>えらび直しても大丈夫。<br>おとなと相談しながら遊んでもいいよ。</p><p class="small-text">声を止めるときは「とめる」、聞き直すときは「もう一度きく」。スピーカーのボタンで、読み上げをオン・オフできます。</p><button class="primary-button wide" data-action="close">わかった！</button>`);}
   function about(){openDialog('このゲームについて',`<p>防災用品を、使う場面から学ぶミニゲームです。10種類の問題から、毎回3問または6問を出題します。</p><p>登場する道具だけで準備がすべて整うわけではありません。家族の人数や年齢、ふだん使っている薬などに合わせて、中身を確かめましょう。</p><p class="small-text">食品はアレルギーや食べやすさも確認してください。製品の使い方は、その製品の説明書に従ってください。</p><h3>参考資料</h3><ul class="source-links">${sources.map(([name,url])=>`<li><a href="${url}" target="_blank" rel="noopener noreferrer">${esc(name)}</a></li>`).join('')}</ul><p class="small-text">ガイドの声は Irodori-TTS v5 Small で作成した合成音声です。</p><p class="small-text">2026年12月作成。個人名・成績の入力や保存はありません。</p><button class="primary-button wide" data-action="close">ゲームに戻る</button>`);}
   function menu(){
     const voice=narrator.getState();
